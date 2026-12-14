@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 const bg = Color(0xFF050706), lime = Color(0xFFB9FF62), muted = Color(0xFF9AA39C);
-void main() => runApp(const NovaryxApp());
 
 class NovaryxApp extends StatelessWidget {
   const NovaryxApp({super.key});
@@ -94,18 +93,18 @@ class _ExperiencePageState extends State<ExperiencePage> with TickerProviderStat
 
   Widget projects(bool wide) => Container(key: work, padding: EdgeInsets.fromLTRB(wide ? 100 : 22, 105, wide ? 100 : 22, 105), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     eyebrow('01  /  SELECTED EXPERIMENTS & PRODUCTS'), const SizedBox(height: 22),
-    Text('BUILT TO\\nMOVE THINGS FORWARD.', style: TextStyle(fontSize: wide ? 58 : 37, height: 1, letterSpacing: -3, fontWeight: FontWeight.w900)),
+    Text('BUILT TO\nMOVE THINGS FORWARD.', style: TextStyle(fontSize: wide ? 58 : 37, height: 1, letterSpacing: -3, fontWeight: FontWeight.w900)),
     const SizedBox(height: 18), const Text('Real-world ideas I’ve taken from concept toward product.', style: TextStyle(color: muted, fontSize: 13)), const SizedBox(height: 42),
     LayoutBuilder(builder: (_, c) { final cols = c.maxWidth > 900 ? 3 : c.maxWidth > 560 ? 2 : 1; return GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: cols, crossAxisSpacing: 15, mainAxisSpacing: 15, childAspectRatio: cols == 1 ? 1.12 : .76, children: const [
       _Project('01', 'BRIKOOL', 'SERVICE MARKETPLACE', 'Making home services easier to discover, request and manage.', 'FLUTTER / FIREBASE', 'B', Color(0xFF294B31)),
       _Project('02', 'FYCO', 'FASHION COMMERCE', 'A focused digital shopping experience built around product and brand.', 'ECOMMERCE / ANALYTICS', 'F', Color(0xFF53372E)),
-      _Project('03', 'LOCATION\\nANDALOUS', 'MOBILITY PLATFORM', 'A modern car-rental journey with availability and booking workflows.', 'FLUTTER / FIREBASE', 'A', Color(0xFF303E54)),
+      _Project('03', 'LOCATION\nANDALOUS', 'MOBILITY PLATFORM', 'A modern car-rental journey with availability and booking workflows.', 'FLUTTER / FIREBASE', 'A', Color(0xFF303E54)),
     ]); }),
   ]));
 
   Widget journey(bool wide) => Container(key: story, color: const Color(0xFF0B100C), padding: EdgeInsets.fromLTRB(wide ? 100 : 22, 105, wide ? 100 : 22, 105), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     eyebrow('02  /  THE LONG GAME'), const SizedBox(height: 22),
-    Text('A CURIOUS MIND.\\nA BUILDER’S PATH.', style: TextStyle(fontSize: wide ? 58 : 39, height: 1, letterSpacing: -3, fontWeight: FontWeight.w900)),
+    Text('A CURIOUS MIND.\nA BUILDER’S PATH.', style: TextStyle(fontSize: wide ? 58 : 39, height: 1, letterSpacing: -3, fontWeight: FontWeight.w900)),
     const SizedBox(height: 20), const SizedBox(width: 650, child: Text('My journey started at 10 years old with C. Every new discipline expanded the way I think about technology — from data and security to full products, cloud systems and AI.', style: TextStyle(color: muted, fontSize: 14, height: 1.9))),
     const SizedBox(height: 48),
     const _Step('01', 'AGE 10  /  THE FIRST SPARK', 'C programming', 'The beginning: logic, problem-solving and learning how software works from the ground up.'),
@@ -119,7 +118,7 @@ class _ExperiencePageState extends State<ExperiencePage> with TickerProviderStat
 
   Widget contactSection(bool wide) => Container(key: contact, padding: EdgeInsets.fromLTRB(wide ? 100 : 22, 110, wide ? 100 : 22, 110), child: Stack(children: [
     Positioned(right: 0, top: 0, child: Text('N/', style: TextStyle(fontSize: wide ? 190 : 110, height: .8, color: lime.withOpacity(.055), fontWeight: FontWeight.w900, letterSpacing: -15))),
-    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [eyebrow('03  /  NEXT IS BUILT TOGETHER'), const SizedBox(height: 24), Text('LET’S MAKE\\nSOMETHING\\nMATTER.', style: TextStyle(fontSize: wide ? 76 : 48, height: .94, letterSpacing: -4, fontWeight: FontWeight.w900)), const SizedBox(height: 22), const Text('Open to ambitious collaborations, product ideas and conversations about technology.', style: TextStyle(color: muted, fontSize: 14, height: 1.8)), const SizedBox(height: 30), action('START A CONVERSATION ↗', () {}, true), const SizedBox(height: 14), const Text('CONTACT DETAILS TO BE ADDED BEFORE LAUNCH', style: TextStyle(color: Color(0xFF657067), fontSize: 8, letterSpacing: 1.5))]),
+    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [eyebrow('03  /  NEXT IS BUILT TOGETHER'), const SizedBox(height: 24), Text('LET’S MAKE\nSOMETHING\nMATTER.', style: TextStyle(fontSize: wide ? 76 : 48, height: .94, letterSpacing: -4, fontWeight: FontWeight.w900)), const SizedBox(height: 22), const Text('Open to ambitious collaborations, product ideas and conversations about technology.', style: TextStyle(color: muted, fontSize: 14, height: 1.8)), const SizedBox(height: 30), action('START A CONVERSATION ↗', () {}, true), const SizedBox(height: 14), const Text('CONTACT DETAILS TO BE ADDED BEFORE LAUNCH', style: TextStyle(color: Color(0xFF657067), fontSize: 8, letterSpacing: 1.5))]),
   ]));
   Widget footer() => const Padding(padding: EdgeInsets.fromLTRB(22, 24, 22, 30), child: Row(children: [Text('NOVARYX', style: TextStyle(color: lime, fontWeight: FontWeight.w900, letterSpacing: 2)), Spacer(), Text('IDEAS INTO REALITY  ·  2026', style: TextStyle(color: Color(0xFF68736B), fontSize: 8, letterSpacing: 1.4))]));
 }
