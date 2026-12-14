@@ -98,69 +98,338 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   });
 
   Widget _hero(bool wide, double pad, double width) {
-    final heroHeight = MediaQuery.sizeOf(context).height.clamp(700.0, 1040.0).toDouble();
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final heroHeight = wide
+        ? screenHeight.clamp(760.0, 1040.0).toDouble()
+        : screenHeight.clamp(760.0, 980.0).toDouble();
+
+    // The portrait is now the visual focus. Copy sits in its own dark,
+    // readable zone instead of being layered across the face.
     return SizedBox(
       key: _home,
       height: heroHeight,
-      child: Stack(fit: StackFit.expand, children: [
-        Transform.translate(
-          offset: Offset(0, -math.min(_offset * .12, 100).toDouble()),
-          child: Image.asset(_workspace, fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: const Color(0xFF20262A))),
-        ),
-        const DecoratedBox(decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
-            colors: [Color(0xF20C0C0C), Color(0xA60C0C0C), Color(0x280C0C0C)],
-            stops: [0, .56, 1]),
-        )),
-        const DecoratedBox(decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter,
-            colors: [_bg, Color(0xB30C0C0C), Colors.transparent], stops: [0, .35, 1]),
-        )),
-        Positioned(top: 0, left: 0, right: 0, child: _nav(wide, pad)),
-        Padding(
-          padding: EdgeInsets.fromLTRB(pad, wide ? 150 : 135, pad, wide ? 48 : 30),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Container(width: 8, height: 8, decoration: const BoxDecoration(color: _accent, shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: _accent, blurRadius: 14, spreadRadius: 2)])),
-              const SizedBox(width: 11),
-              Text('MOROCCAN BUILDER  /  BASED IN CHINA',
-                style: TextStyle(color: _ink.withValues(alpha: .88), fontSize: wide ? 11 : 9, letterSpacing: 2.1, fontWeight: FontWeight.w500)),
-            ]),
-            const Spacer(),
-            Text('CURIOUS BY NATURE.\nBUILDER BY CHOICE.',
-              style: TextStyle(color: _ink.withValues(alpha: .9), fontSize: wide ? 17 : 12, letterSpacing: wide ? 4 : 2.2, height: 1.4, fontWeight: FontWeight.w400)),
-            const SizedBox(height: 2),
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-              child: Text('I’M ZACK.',
-                style: GoogleFonts.kanit(fontSize: wide ? 230 : 142, height: .83, letterSpacing: wide ? -12 : -7,
-                  fontWeight: FontWeight.w900, color: _ink))),
-            const SizedBox(height: 24),
-            SizedBox(width: wide ? 470 : math.min(width - pad * 2, 390),
-              child: Text('I’m Zakaria Fahsi — a computer science student, software developer and product builder exploring AI, intelligent systems and robotics.',
-                style: TextStyle(color: _ink.withValues(alpha: .88), fontSize: wide ? 16 : 13, height: 1.75, fontWeight: FontWeight.w300))),
-            const SizedBox(height: 26),
-            Wrap(spacing: 12, runSpacing: 12, children: [
-              _pill('EXPLORE MY WORK  ↘', true, () => _go(_projects)),
-              _pill('GET TO KNOW ME  ↗', false, () => _go(_about)),
-            ]),
-            const Spacer(),
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Expanded(child: Text(wide ? 'SOFTWARE  ·  AI  ·  PRODUCT THINKING  ·  ROBOTICS' : 'SOFTWARE  /  AI  /  ROBOTICS',
-                style: const TextStyle(color: _muted, fontSize: 9, letterSpacing: 1.4))),
-              AnimatedBuilder(animation: _float, builder: (_, __) => Transform.translate(
-                offset: Offset(0, math.sin(_float.value * math.pi) * 6),
-                child: const Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('SCROLL TO EXPLORE', style: TextStyle(color: _accent, fontSize: 9, letterSpacing: 1.6)),
-                  SizedBox(height: 8), Icon(Icons.south_rounded, color: _accent, size: 20),
-                ]),
-              )),
-            ]),
-          ]),
-        ),
-        Positioned(bottom: 0, left: 0, right: 0, child: Container(height: 1, color: _ink.withValues(alpha: .3))),
-      ]),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(color: _bg),
+          if (wide) ...[
+            Positioned(
+              top: 0,
+              right: 0,
+              bottom: 0,
+              width: width * .76,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 1.09, end: 1),
+                duration: const Duration(milliseconds: 1500),
+                curve: Curves.easeOutCubic,
+                builder: (context, scale, child) => Transform.scale(
+                  scale: scale,
+                  alignment: Alignment.centerRight,
+                  child: child,
+                ),
+                child: Transform.translate(
+                  offset: Offset(0, -math.min(_offset * .045, 42).toDouble()),
+                  child: Image.asset(
+                    _workspace,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
+                    errorBuilder: (_, __, ___) =>
+                        Container(color: const Color(0xFF20262A)),
+                  ),
+                ),
+              ),
+            ),
+            // Keep the face bright; the dark gradient is concentrated
+            // on the left where the typography lives.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      stops: [0, .34, .57, .76, 1],
+                      colors: [
+                        Color(0xFF0C0C0C),
+                        Color(0xF20C0C0C),
+                        Color(0xD90C0C0C),
+                        Color(0x380C0C0C),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              right: 0,
+              bottom: 0,
+              width: width * .18,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Colors.transparent,
+                        _accent.withValues(alpha: .045),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ] else ...[
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: heroHeight * .64,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 1.08, end: 1),
+                duration: const Duration(milliseconds: 1400),
+                curve: Curves.easeOutCubic,
+                builder: (context, scale, child) => Transform.scale(
+                  scale: scale,
+                  child: child,
+                ),
+                child: Image.asset(
+                  _workspace,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.center,
+                  errorBuilder: (_, __, ___) =>
+                      Container(color: const Color(0xFF20262A)),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: heroHeight * .72,
+              child: const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      stops: [0, .3, 1],
+                      colors: [
+                        _bg,
+                        Color(0x990C0C0C),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          Positioned(top: 0, left: 0, right: 0, child: _nav(wide, pad)),
+          if (wide)
+            Positioned(
+              left: pad,
+              top: 0,
+              bottom: 0,
+              width: math.min(width * .55, 690.0),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 145, bottom: 52),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: _accent,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(color: _accent, blurRadius: 14, spreadRadius: 2),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      Text(
+                        'MOROCCAN BUILDER  /  BASED IN CHINA',
+                        style: TextStyle(
+                          color: _ink.withValues(alpha: .88),
+                          fontSize: 11,
+                          letterSpacing: 2.1,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ]),
+                    const Spacer(),
+                    Text(
+                      'CURIOUS BY NATURE.\nBUILDER BY CHOICE.',
+                      style: TextStyle(
+                        color: _ink.withValues(alpha: .9),
+                        fontSize: 16,
+                        letterSpacing: 3.2,
+                        height: 1.4,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'I’M ZACK.',
+                        style: GoogleFonts.kanit(
+                          fontSize: 184,
+                          height: .84,
+                          letterSpacing: -10,
+                          fontWeight: FontWeight.w900,
+                          color: _ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 490),
+                      child: Text(
+                        'I’m Zakaria Fahsi — a computer science student, software developer and product builder exploring AI, intelligent systems and robotics.',
+                        style: TextStyle(
+                          color: _ink.withValues(alpha: .84),
+                          fontSize: 15,
+                          height: 1.8,
+                          fontWeight: FontWeight.w300,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 25),
+                    Wrap(spacing: 12, runSpacing: 12, children: [
+                      _pill('EXPLORE MY WORK  ↘', true, () => _go(_projects)),
+                      _pill('GET TO KNOW ME  ↗', false, () => _go(_about)),
+                    ]),
+                    const Spacer(),
+                    Row(children: [
+                      Expanded(
+                        child: Text(
+                          'SOFTWARE  ·  AI  ·  PRODUCT THINKING  ·  ROBOTICS',
+                          style: const TextStyle(
+                            color: _muted,
+                            fontSize: 9,
+                            letterSpacing: 1.4,
+                          ),
+                        ),
+                      ),
+                      AnimatedBuilder(
+                        animation: _float,
+                        builder: (_, __) => Transform.translate(
+                          offset: Offset(0, math.sin(_float.value * math.pi) * 6),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                'SCROLL TO EXPLORE',
+                                style: TextStyle(
+                                  color: _accent,
+                                  fontSize: 9,
+                                  letterSpacing: 1.6,
+                                ),
+                              ),
+                              SizedBox(height: 8),
+                              Icon(Icons.south_rounded, color: _accent, size: 20),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ]),
+                  ],
+                ),
+              ),
+            )
+          else
+            Positioned(
+              left: pad,
+              right: pad,
+              top: heroHeight * .48,
+              bottom: 28,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: _accent,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(color: _accent, blurRadius: 12, spreadRadius: 2),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Text(
+                      'MOROCCAN BUILDER  /  BASED IN CHINA',
+                      style: TextStyle(
+                        color: _ink.withValues(alpha: .9),
+                        fontSize: 8,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                  ]),
+                  const Spacer(),
+                  Text(
+                    'CURIOUS BY NATURE.  BUILDER BY CHOICE.',
+                    style: TextStyle(
+                      color: _ink.withValues(alpha: .9),
+                      fontSize: 10,
+                      letterSpacing: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'I’M ZACK.',
+                      style: GoogleFonts.kanit(
+                        fontSize: 112,
+                        height: .86,
+                        letterSpacing: -6,
+                        fontWeight: FontWeight.w900,
+                        color: _ink,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Computer science student, software developer and product builder exploring AI and robotics.',
+                    style: TextStyle(
+                      color: _ink.withValues(alpha: .84),
+                      fontSize: 12,
+                      height: 1.65,
+                      fontWeight: FontWeight.w300,
+                    ),
+                  ),
+                  const SizedBox(height: 17),
+                  Wrap(spacing: 9, runSpacing: 9, children: [
+                    _pill('EXPLORE MY WORK  ↘', true, () => _go(_projects)),
+                    _pill('GET TO KNOW ME  ↗', false, () => _go(_about)),
+                  ]),
+                  const Spacer(),
+                  const Text(
+                    'SOFTWARE  /  AI  /  ROBOTICS',
+                    style: TextStyle(color: _muted, fontSize: 8, letterSpacing: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Container(height: 1, color: _ink.withValues(alpha: .3)),
+          ),
+        ],
+      ),
     );
   }
 
