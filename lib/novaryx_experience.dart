@@ -82,7 +82,7 @@ class _ExperiencePageState extends State<ExperiencePage> with TickerProviderStat
       Transform.translate(offset: Offset(0, bob), child: Transform.scale(scale: 1 + math.sin(t) * .012, child: Image.asset('assets/images/portfolioimage.png', width: wide ? 475 : 340, height: wide ? 510 : 360, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.person, color: lime, size: 160)))),
       Positioned(top: wide ? 48 : 10, right: 0, child: floatTag('01 / HUMAN × MACHINE')),
       Positioned(bottom: wide ? 48 : 8, left: 0, child: floatTag('CURIOUS BY DESIGN')),
-      Positioned(right: wide ? 28 : 8, bottom: wide ? 125 : 65, child: Container(width: 9, height: 9, decoration: const BoxDecoration(color: lime, shape: BoxShape.circle, boxShadow: [BoxShadow(color: lime, blurRadius: 18, spreadRadius: 5)])),
+      Positioned(right: wide ? 28 : 8, bottom: wide ? 125 : 65, child: Container(width: 9, height: 9, decoration: const BoxDecoration(color: lime, shape: BoxShape.circle, boxShadow: [BoxShadow(color: lime, blurRadius: 18, spreadRadius: 5)]))),
     ]);
   });
   Widget floatTag(String s) => Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9), decoration: BoxDecoration(color: const Color(0xDD0C120D), border: Border.all(color: lime.withOpacity(.3)), borderRadius: BorderRadius.circular(4)), child: Text(s, style: const TextStyle(color: lime, fontSize: 8, letterSpacing: 1.2, fontWeight: FontWeight.bold)));
