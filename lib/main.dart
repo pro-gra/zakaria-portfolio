@@ -153,10 +153,82 @@ class _PortfolioHomeState extends State<PortfolioHome> with SingleTickerProvider
     ]),
   ]);
 
-  Widget _orb() => AnimatedBuilder(animation: orbit, builder: (context, child) => CustomPaint(
-    painter: OrbPainter(orbit.value),
-    child: const SizedBox.expand(),
-  ));
+  Widget _orb() => AnimatedBuilder(
+    animation: orbit,
+    builder: (context, child) {
+      final phase = orbit.value * math.pi * 2;
+      final bob = math.sin(phase) * 7;
+      final pulse = 1 + math.sin(phase) * .012;
+      return LayoutBuilder(builder: (context, constraints) {
+        final side = math.min(constraints.maxWidth, constraints.maxHeight) * .78;
+        return Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: side,
+              height: side,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [
+                  lime.withOpacity(.16),
+                  const Color(0xFF16251A).withOpacity(.35),
+                  Colors.transparent,
+                ], stops: const [0, .58, 1]),
+                border: Border.all(color: lime.withOpacity(.13)),
+                boxShadow: [BoxShadow(color: lime.withOpacity(.10), blurRadius: 65, spreadRadius: 12)],
+              ),
+            ),
+            Transform.rotate(
+              angle: phase * .16,
+              child: Container(
+                width: side * 1.22,
+                height: side * .48,
+                decoration: BoxDecoration(
+                  border: Border.all(color: lime.withOpacity(.48), width: 1.2),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            Transform.translate(
+              offset: Offset(0, bob),
+              child: Transform.scale(
+                scale: pulse,
+                child: Image.asset(
+                  'assets/images/zakaria_avatar.webp',
+                  fit: BoxFit.contain,
+                  alignment: Alignment.bottomCenter,
+                  errorBuilder: (context, error, stack) => const Center(
+                    child: Text('ADD YOUR AVATAR ASSETS/IMAGES/ZAKARIA_AVATAR.WEBP',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.4)),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 4,
+              top: constraints.maxHeight * .18,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                decoration: BoxDecoration(
+                  color: const Color(0xDD101713),
+                  border: Border.all(color: lime.withOpacity(.35)),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(.3), blurRadius: 24)],
+                ),
+                child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('ZAKARIA FAHSI', style: TextStyle(color: lime, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
+                  SizedBox(height: 5),
+                  Text('CS STUDENT  ·  BUILDER', style: TextStyle(color: Colors.white, fontSize: 8, letterSpacing: 1)),
+                ]),
+              ),
+            ),
+          ],
+        );
+      });
+    },
+  );
 
   Widget _ticker() => Container(
     padding: const EdgeInsets.symmetric(vertical: 18),
