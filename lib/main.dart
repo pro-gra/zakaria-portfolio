@@ -195,7 +195,7 @@ class _PortfolioHomeState extends State<PortfolioHome> with SingleTickerProvider
               child: Transform.scale(
                 scale: pulse,
                 child: Image.asset(
-                  'assets/images/zakaria_avatar.webp',
+                  'assets/images/portfolioimage.png',
                   fit: BoxFit.contain,
                   alignment: Alignment.bottomCenter,
                   errorBuilder: (context, error, stack) => const Center(
