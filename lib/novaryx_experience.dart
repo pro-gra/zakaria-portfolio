@@ -96,7 +96,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [const Icon(Icons.circle, size: 7, color: lime), const SizedBox(width: 9), const Text('PORTFOLIO / 2026', style: TextStyle(color: lime, fontSize: 9, letterSpacing: 2)), const Spacer(), const Text('SCROLL TO EXPLORE ↓', style: TextStyle(color: muted, fontSize: 8, letterSpacing: 1.2))]),
       SizedBox(height: wide ? 27 : 18),
-      Text('I HATE\\nBORING.', style: TextStyle(fontSize: wide ? 100 : 61, height: .82, letterSpacing: wide ? -8 : -5, fontWeight: FontWeight.w900)),
+      Text('I HATE\nBORING.', style: TextStyle(fontSize: wide ? 100 : 61, height: .82, letterSpacing: wide ? -8 : -5, fontWeight: FontWeight.w900)),
       const SizedBox(height: 24),
       if (wide) Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Expanded(flex: 8, child: introCopy(true)),
@@ -113,7 +113,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   Widget introCopy(bool wide) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     const Text('HI, I’M ZAKARIA.', style: TextStyle(color: lime, fontSize: 14, letterSpacing: 2, fontWeight: FontWeight.w900)),
     const SizedBox(height: 13),
-    Text('I build things\\nthat move us forward.', style: TextStyle(fontSize: wide ? 36 : 31, height: 1.06, letterSpacing: -1.7, fontWeight: FontWeight.w800)),
+    Text('I build things\nthat move us forward.', style: TextStyle(fontSize: wide ? 36 : 31, height: 1.06, letterSpacing: -1.7, fontWeight: FontWeight.w800)),
     const SizedBox(height: 15),
     const Text('Computer Science student in China. Developer. Product builder. Curious about AI, robotics and the future we can create with code.', style: TextStyle(color: muted, fontSize: 13, height: 1.85)),
     const SizedBox(height: 21),
@@ -183,7 +183,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   ));
 
   Widget aboutCopy() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    const Text('MORE THAN\\nJUST A DEVELOPER.', style: TextStyle(fontSize: 40, height: 1, letterSpacing: -2.5, fontWeight: FontWeight.w900)),
+    const Text('MORE THAN\nJUST A DEVELOPER.', style: TextStyle(fontSize: 40, height: 1, letterSpacing: -2.5, fontWeight: FontWeight.w900)),
     const SizedBox(height: 20),
     const Text('I’m Zakaria — a Moroccan computer science student in Chongqing, China. I started coding at 10, and I’ve been chasing the next challenge ever since.', style: TextStyle(color: muted, fontSize: 14, height: 1.9)),
     const SizedBox(height: 13),
@@ -195,7 +195,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   Widget workSection(bool wide, double gutter) => Container(key: work, color: const Color(0xFF0B100D), padding: EdgeInsets.fromLTRB(gutter, 95, gutter, 95), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     sectionLabel('02 / THINGS I’VE PUT INTO MOTION'),
     const SizedBox(height: 22),
-    Text('IDEAS, MEET\\nEXECUTION.', style: TextStyle(fontSize: wide ? 62 : 42, height: .95, letterSpacing: -4, fontWeight: FontWeight.w900)),
+    Text('IDEAS, MEET\nEXECUTION.', style: TextStyle(fontSize: wide ? 62 : 42, height: .95, letterSpacing: -4, fontWeight: FontWeight.w900)),
     const SizedBox(height: 16),
     const Text('A few products and experiments from my builder journey.', style: TextStyle(color: muted, fontSize: 13)),
     const SizedBox(height: 35),
@@ -212,7 +212,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   Widget gallerySection(bool wide, double gutter) => Container(key: gallery, padding: EdgeInsets.fromLTRB(gutter, 95, gutter, 95), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     sectionLabel('03 / OUTSIDE THE CODE'),
     const SizedBox(height: 22),
-    Text('A FEW FRAMES\\nOF MY WORLD.', style: TextStyle(fontSize: wide ? 60 : 41, height: .95, letterSpacing: -3.5, fontWeight: FontWeight.w900)),
+    Text('A FEW FRAMES\nOF MY WORLD.', style: TextStyle(fontSize: wide ? 60 : 41, height: .95, letterSpacing: -3.5, fontWeight: FontWeight.w900)),
     const SizedBox(height: 13),
     const Text('A little personality behind the projects.', style: TextStyle(color: muted, fontSize: 13)),
     const SizedBox(height: 32),
@@ -246,7 +246,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   Widget journey(bool wide, double gutter) => Container(color: const Color(0xFF0B100D), padding: EdgeInsets.fromLTRB(gutter, 95, gutter, 95), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     sectionLabel('04 / THE ROAD SO FAR'),
     const SizedBox(height: 22),
-    Text('STARTED AT 10.\\nSTILL JUST GETTING STARTED.', style: TextStyle(fontSize: wide ? 54 : 36, height: 1, letterSpacing: -3, fontWeight: FontWeight.w900)),
+    Text('STARTED AT 10.\nSTILL JUST GETTING STARTED.', style: TextStyle(fontSize: wide ? 54 : 36, height: 1, letterSpacing: -3, fontWeight: FontWeight.w900)),
     const SizedBox(height: 35),
     const _Timeline('01', 'AGE 10', 'C programming', 'My first language. The start of a lifelong obsession with how technology works.'),
     const _Timeline('02', 'NEXT CHAPTER', 'Python & data analysis', 'Learning to work with data, explore patterns and think analytically.'),
@@ -258,7 +258,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   Widget contactSection(bool wide, double gutter) => Container(key: contact, padding: EdgeInsets.fromLTRB(gutter, 100, gutter, 95), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     sectionLabel('05 / YOUR MOVE'),
     const SizedBox(height: 24),
-    Text('GOT A BIG\\nIDEA? LET’S\\nBUILD IT.', style: TextStyle(fontSize: wide ? 82 : 54, height: .9, letterSpacing: -5, fontWeight: FontWeight.w900)),
+    Text('GOT A BIG\nIDEA? LET’S\nBUILD IT.', style: TextStyle(fontSize: wide ? 82 : 54, height: .9, letterSpacing: -5, fontWeight: FontWeight.w900)),
     const SizedBox(height: 20),
     const Text('I’m always interested in ambitious projects, creative collaborations and conversations about what comes next.', style: TextStyle(color: muted, fontSize: 14, height: 1.8)),
     const SizedBox(height: 25),
