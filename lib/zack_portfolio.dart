@@ -97,7 +97,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   });
 
   Widget _hero(bool wide, double pad, double width) {
-    final heroHeight = MediaQuery.sizeOf(context).height.clamp(700.0, 1040.0);
+    final heroHeight = MediaQuery.sizeOf(context).height.clamp(700.0, 1040.0).toDouble();
     return SizedBox(
       key: _home,
       height: heroHeight,
@@ -361,8 +361,8 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
       const SizedBox(height: 28),
       Text('LET’S MAKE\nSOMETHING\nMATTER.', style: GoogleFonts.kanit(fontSize: wide ? 110 : 65, height: .84, letterSpacing: -5, fontWeight: FontWeight.w900, color: _ink)),
       const SizedBox(height: 25),
-      const SizedBox(width: 520, child: Text('I’m always up for ambitious ideas, meaningful collaborations and conversations about technology’s next frontier.',
-        style: TextStyle(color: _muted, fontSize: 15, height: 1.8))),
+      const Text('I’m always up for ambitious ideas, meaningful collaborations and conversations about technology’s next frontier.',
+        style: TextStyle(color: _muted, fontSize: 15, height: 1.8)),
       const SizedBox(height: 27),
       _pill('BACK TO THE TOP  ↑', true, () => _go(_home)),
     ]),
