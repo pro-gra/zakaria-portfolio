@@ -1,163 +1,363 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-const bg = Color(0xFF050706), lime = Color(0xFFB9FF62), muted = Color(0xFF9AA39C);
+const bg = Color(0xFF070909);
+const lime = Color(0xFFB9FF62);
+const muted = Color(0xFF9AA39C);
 
 class NovaryxApp extends StatelessWidget {
   const NovaryxApp({super.key});
-  @override Widget build(BuildContext context) => MaterialApp(
-    title: 'Zakaria Fahsi — NOVARYX', debugShowCheckedModeBanner: false,
-    theme: ThemeData.dark(useMaterial3: true).copyWith(scaffoldBackgroundColor: bg, colorScheme: const ColorScheme.dark(primary: lime, surface: bg)),
-    home: const ExperiencePage(),
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Zakaria Fahsi — NOVARYX',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData.dark(useMaterial3: true).copyWith(
+      scaffoldBackgroundColor: bg,
+      colorScheme: const ColorScheme.dark(primary: lime, surface: bg),
+    ),
+    home: const PortfolioPage(),
   );
 }
 
-class ExperiencePage extends StatefulWidget {
-  const ExperiencePage({super.key});
-  @override State<ExperiencePage> createState() => _ExperiencePageState();
+class PortfolioPage extends StatefulWidget {
+  const PortfolioPage({super.key});
+  @override
+  State<PortfolioPage> createState() => _PortfolioPageState();
 }
-class _ExperiencePageState extends State<ExperiencePage> with TickerProviderStateMixin {
+class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateMixin {
   final scroll = ScrollController();
-  final home = GlobalKey(), work = GlobalKey(), story = GlobalKey(), contact = GlobalKey();
-  late final motion = AnimationController(vsync: this, duration: const Duration(seconds: 28))..repeat();
-  late final float = AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat(reverse: true);
+  final home = GlobalKey(), about = GlobalKey(), work = GlobalKey(), gallery = GlobalKey(), contact = GlobalKey();
+  late final spin = AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat();
+  late final float = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat(reverse: true);
   bool menu = false;
-  @override void dispose() { motion.dispose(); float.dispose(); scroll.dispose(); super.dispose(); }
-  void jump(GlobalKey key) { setState(() => menu = false); final c = key.currentContext; if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 950), curve: Curves.easeInOutCubic); }
+  double offset = 0;
 
-  @override Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-    final wide = box.maxWidth > 850;
+  @override
+  void initState() {
+    super.initState();
+    scroll.addListener(() { if (mounted) setState(() => offset = scroll.offset); });
+  }
+  @override
+  void dispose() { scroll.dispose(); spin.dispose(); float.dispose(); super.dispose(); }
+  void jump(GlobalKey key) {
+    setState(() => menu = false);
+    final c = key.currentContext;
+    if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 900), curve: Curves.easeInOutCubic);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+    final wide = constraints.maxWidth > 850;
+    final gutter = wide ? math.min(constraints.maxWidth * .075, 110.0) : 20.0;
     return Scaffold(body: Stack(children: [
-      Positioned.fill(child: AnimatedBuilder(animation: motion, builder: (_, __) => CustomPaint(painter: Atmosphere(motion.value)))),
-      Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: const Alignment(.5, -.4), radius: 1.2, colors: [const Color(0xFF1B2B1D).withOpacity(.4), Colors.transparent, bg], stops: const [0, .52, 1]))))),
+      Positioned.fill(child: AnimatedBuilder(animation: spin, builder: (_, __) => CustomPaint(painter: StarGrid(spin.value)))),
       CustomScrollView(controller: scroll, slivers: [
-        SliverToBoxAdapter(child: nav(wide)),
-        SliverToBoxAdapter(child: hero(wide, box.maxWidth)),
-        SliverToBoxAdapter(child: marquee()),
-        SliverToBoxAdapter(child: projects(wide)),
-        SliverToBoxAdapter(child: journey(wide)),
-        SliverToBoxAdapter(child: contactSection(wide)),
+        SliverToBoxAdapter(child: nav(wide, gutter)),
+        SliverToBoxAdapter(child: hero(wide, gutter, constraints.maxWidth)),
+        SliverToBoxAdapter(child: ticker()),
+        SliverToBoxAdapter(child: aboutSection(wide, gutter)),
+        SliverToBoxAdapter(child: workSection(wide, gutter)),
+        SliverToBoxAdapter(child: gallerySection(wide, gutter)),
+        SliverToBoxAdapter(child: journey(wide, gutter)),
+        SliverToBoxAdapter(child: contactSection(wide, gutter)),
         SliverToBoxAdapter(child: footer()),
       ]),
-      if (menu && !wide) Positioned(top: 76, left: 16, right: 16, child: menuCard()),
+      if (menu && !wide) Positioned(top: 72, left: 14, right: 14, child: mobileMenu()),
+      if (offset > 500) Positioned(right: 20, bottom: 20, child: FloatingActionButton.small(
+        backgroundColor: lime, foregroundColor: bg, onPressed: () => jump(home), child: const Icon(Icons.arrow_upward),
+      )),
     ]));
   });
 
-  Widget nav(bool wide) => Padding(padding: EdgeInsets.fromLTRB(wide ? 100 : 20, 22, wide ? 100 : 20, 12), child: Row(children: [
-    const Text('N/', style: TextStyle(color: lime, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: -3)),
-    const SizedBox(width: 10), const Text('NOVARYX', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 3)),
-    const Spacer(),
-    if (wide) ...[
-      navLink('INDEX', home), navLink('SELECTED WORK', work), navLink('THE JOURNEY', story), navLink('CONTACT', contact),
-      const SizedBox(width: 18),
-      Container(padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9), decoration: BoxDecoration(border: Border.all(color: lime.withOpacity(.35)), borderRadius: BorderRadius.circular(30)), child: const Row(children: [Icon(Icons.circle, size: 6, color: lime), SizedBox(width: 8), Text('BUILDING IN PUBLIC', style: TextStyle(color: lime, fontSize: 8, letterSpacing: 1.2))])),
-    ] else IconButton(onPressed: () => setState(() => menu = !menu), icon: Icon(menu ? Icons.close : Icons.menu, color: Colors.white)),
+  Widget nav(bool wide, double gutter) => Container(
+    padding: EdgeInsets.fromLTRB(gutter, 18, gutter, 12),
+    color: bg.withValues(alpha: .94),
+    child: Row(children: [
+      const Text('N/', style: TextStyle(color: lime, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: -3)),
+      const SizedBox(width: 9),
+      const Text('NOVARYX', style: TextStyle(color: Colors.white, fontSize: 11, letterSpacing: 3, fontWeight: FontWeight.w900)),
+      const Spacer(),
+      if (wide) ...[
+        navLink('HOME', home), navLink('ABOUT', about), navLink('WORK', work), navLink('GALLERY', gallery), navLink('CONTACT', contact),
+        const SizedBox(width: 12),
+        Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(border: Border.all(color: lime.withValues(alpha: .35)), borderRadius: BorderRadius.circular(30)), child: const Text('AVAILABLE FOR IDEAS ↗', style: TextStyle(color: lime, fontSize: 8, letterSpacing: 1))),
+      ] else IconButton(onPressed: () => setState(() => menu = !menu), icon: Icon(menu ? Icons.close : Icons.menu, color: Colors.white)),
+    ]),
+  );
+  Widget navLink(String s, GlobalKey k) => TextButton(onPressed: () => jump(k), child: Text(s, style: const TextStyle(color: Color(0xFFADB6AE), fontSize: 9, letterSpacing: 1.3)));
+  Widget mobileMenu() => Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: const Color(0xFF101713), border: Border.all(color: lime.withValues(alpha: .3)), borderRadius: BorderRadius.circular(14)), child: Column(children: [
+    menuLink('HOME', home), menuLink('ABOUT', about), menuLink('WORK', work), menuLink('GALLERY', gallery), menuLink('CONTACT', contact),
   ]));
-  Widget navLink(String label, GlobalKey key) => TextButton(onPressed: () => jump(key), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(label, style: const TextStyle(color: Color(0xFFB7C0B9), fontSize: 9, letterSpacing: 1.2))));
-  Widget menuCard() => Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: const Color(0xFF111812), border: Border.all(color: lime.withOpacity(.25)), borderRadius: BorderRadius.circular(16)), child: Column(children: [menuLink('INDEX', home), menuLink('SELECTED WORK', work), menuLink('THE JOURNEY', story), menuLink('CONTACT', contact)]));
   Widget menuLink(String s, GlobalKey k) => TextButton(onPressed: () => jump(k), child: Align(alignment: Alignment.centerLeft, child: Text(s, style: const TextStyle(color: Colors.white, letterSpacing: 2))));
 
-  Widget hero(bool wide, double width) => Container(key: home, constraints: BoxConstraints(minHeight: wide ? 690 : 0), padding: EdgeInsets.fromLTRB(wide ? 100 : 22, wide ? 75 : 30, wide ? 80 : 22, 80), child: wide
-    ? Row(children: [Expanded(flex: 11, child: heroCopy(true)), Expanded(flex: 9, child: SizedBox(height: 560, child: portrait(true)))])
-    : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(height: math.min(width * .98, 410), child: portrait(false)), const SizedBox(height: 8), heroCopy(false)]));
-  Widget heroCopy(bool wide) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    eyebrow('INDEPENDENT MIND  /  BUILDER OF WHAT’S NEXT'),
-    const SizedBox(height: 30),
-    Text('IDEAS INTO', style: TextStyle(fontSize: wide ? 70 : 43, height: .92, letterSpacing: -5, fontWeight: FontWeight.w900)),
-    Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('REALITY', style: TextStyle(fontSize: wide ? 84 : 55, height: .98, letterSpacing: -6, fontWeight: FontWeight.w900, color: lime)), const Padding(padding: EdgeInsets.only(left: 8, bottom: 9), child: Icon(Icons.north_east, color: lime, size: 28))]),
-    const SizedBox(height: 24),
-    const SizedBox(width: 500, child: Text('I’m Zakaria Fahsi — a computer science student, developer and product builder. I turn curiosity into code, code into products, and ambitious ideas into things people can use.', style: TextStyle(color: muted, fontSize: 15, height: 1.9))),
-    const SizedBox(height: 28),
-    Wrap(spacing: 12, runSpacing: 12, children: [action('EXPLORE THE WORK', () => jump(work), true), action('MY JOURNEY ↓', () => jump(story), false)]),
-    const SizedBox(height: 44),
-    const Wrap(spacing: 28, runSpacing: 14, children: [_Stat('10', 'STARTED CODING'), _Stat('03+', 'PRODUCTS IN MOTION'), _Stat('CN', 'COMPUTER SCIENCE')]),
+  Widget hero(bool wide, double gutter, double width) => Container(
+    key: home,
+    padding: EdgeInsets.fromLTRB(gutter, wide ? 48 : 25, gutter, 75),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [const Icon(Icons.circle, size: 7, color: lime), const SizedBox(width: 9), const Text('PORTFOLIO / 2026', style: TextStyle(color: lime, fontSize: 9, letterSpacing: 2)), const Spacer(), const Text('SCROLL TO EXPLORE ↓', style: TextStyle(color: muted, fontSize: 8, letterSpacing: 1.2))]),
+      SizedBox(height: wide ? 27 : 18),
+      Text('I HATE\\nBORING.', style: TextStyle(fontSize: wide ? 100 : 61, height: .82, letterSpacing: wide ? -8 : -5, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 24),
+      if (wide) Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Expanded(flex: 8, child: introCopy(true)),
+        const SizedBox(width: 42),
+        Expanded(flex: 12, child: desktopWindow()),
+      ]) else Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        desktopWindow(),
+        const SizedBox(height: 27),
+        introCopy(false),
+      ]),
+    ]),
+  );
+
+  Widget introCopy(bool wide) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    const Text('HI, I’M ZAKARIA.', style: TextStyle(color: lime, fontSize: 14, letterSpacing: 2, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 13),
+    Text('I build things\\nthat move us forward.', style: TextStyle(fontSize: wide ? 36 : 31, height: 1.06, letterSpacing: -1.7, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 15),
+    const Text('Computer Science student in China. Developer. Product builder. Curious about AI, robotics and the future we can create with code.', style: TextStyle(color: muted, fontSize: 13, height: 1.85)),
+    const SizedBox(height: 21),
+    Wrap(spacing: 9, runSpacing: 9, children: [
+      action('SEE WHAT I BUILD ↘', () => jump(work), true),
+      action('MEET THE HUMAN', () => jump(about), false),
+    ]),
+    const SizedBox(height: 23),
+    const Text('C / PYTHON / FLUTTER / FIREBASE / AI', style: TextStyle(color: Color(0xFF768178), fontSize: 8, letterSpacing: 1.2)),
   ]);
 
-  Widget portrait(bool wide) => AnimatedBuilder(animation: Listenable.merge([motion, float]), builder: (_, __) {
-    final t = motion.value * math.pi * 2, bob = math.sin(float.value * math.pi) * 10;
-    return Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-      Container(width: wide ? 450 : 300, height: wide ? 450 : 300, decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [lime.withOpacity(.18), const Color(0xFF17251A).withOpacity(.12), Colors.transparent]), boxShadow: [BoxShadow(color: lime.withOpacity(.12), blurRadius: 100, spreadRadius: 24)])),
-      Transform.rotate(angle: t * .13, child: Container(width: wide ? 485 : 330, height: wide ? 185 : 125, decoration: BoxDecoration(border: Border.all(color: lime.withOpacity(.55)), borderRadius: BorderRadius.circular(999)))),
-      Transform.rotate(angle: -t * .1, child: Container(width: wide ? 390 : 275, height: wide ? 500 : 345, decoration: BoxDecoration(border: Border.all(color: Colors.white.withOpacity(.13)), borderRadius: BorderRadius.circular(999)))),
-      Transform.translate(offset: Offset(0, bob), child: Transform.scale(scale: 1 + math.sin(t) * .012, child: Image.asset('assets/images/portfolioimage.png', width: wide ? 475 : 340, height: wide ? 510 : 360, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.person, color: lime, size: 160)))),
-      Positioned(top: wide ? 48 : 10, right: 0, child: floatTag('01 / HUMAN × MACHINE')),
-      Positioned(bottom: wide ? 48 : 8, left: 0, child: floatTag('CURIOUS BY DESIGN')),
-      Positioned(right: wide ? 28 : 8, bottom: wide ? 125 : 65, child: Container(width: 9, height: 9, decoration: const BoxDecoration(color: lime, shape: BoxShape.circle, boxShadow: [BoxShadow(color: lime, blurRadius: 18, spreadRadius: 5)]))),
-    ]);
+  Widget desktopWindow() => AnimatedBuilder(animation: Listenable.merge([spin, float]), builder: (_, __) {
+    final bob = math.sin(float.value * math.pi) * 5;
+    return Transform.translate(offset: Offset(0, bob), child: Transform.rotate(angle: -.012, child: Container(
+      decoration: BoxDecoration(color: const Color(0xFF111716), border: Border.all(color: Colors.white.withValues(alpha: .18)), borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: lime.withValues(alpha: .09), blurRadius: 55), const BoxShadow(color: Colors.black, blurRadius: 35, offset: Offset(0, 24))]),
+      child: Column(children: [
+        Container(height: 38, padding: const EdgeInsets.symmetric(horizontal: 13), decoration: const BoxDecoration(color: Color(0xFF1A2220), borderRadius: BorderRadius.vertical(top: Radius.circular(11))), child: Row(children: [
+          _dot(const Color(0xFFFF6D68)), const SizedBox(width: 6), _dot(const Color(0xFFFFCA65)), const SizedBox(width: 6), _dot(lime), const SizedBox(width: 14),
+          Expanded(child: Container(height: 20, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFF0C1110), borderRadius: BorderRadius.circular(5)), child: const Text('zakaria.dev — personal universe', style: TextStyle(color: Color(0xFF859188), fontSize: 8)))),
+          const SizedBox(width: 10), const Icon(Icons.more_horiz, size: 17, color: muted),
+        ])),
+        Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [const Text('~/zakaria/portfolio', style: TextStyle(color: lime, fontSize: 9, fontFamily: 'monospace')), const Spacer(), const Text('LIVE PREVIEW', style: TextStyle(color: muted, fontSize: 7, letterSpacing: 1.2))]),
+          const SizedBox(height: 13),
+          Container(width: double.infinity, padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFF080D0B), borderRadius: BorderRadius.circular(6), border: Border.all(color: Colors.white.withValues(alpha: .07))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('const zakaria = {', style: TextStyle(color: Color(0xFF8DABFF), fontSize: 10, fontFamily: 'monospace')),
+            const SizedBox(height: 8),
+            _code('name', '"Zakaria Fahsi"', lime),
+            _code('origin', '"Morocco"', const Color(0xFFFFC780)),
+            _code('currently', '"Computer Science · China"', const Color(0xFFFFC780)),
+            _code('building', '"Apps, AI & big ideas"', const Color(0xFFFFC780)),
+            _code('mindset', '"Always curious"', const Color(0xFFFFC780)),
+            const SizedBox(height: 8),
+            const Text('};', style: TextStyle(color: Color(0xFF8DABFF), fontSize: 10, fontFamily: 'monospace')),
+            const SizedBox(height: 13),
+            Row(children: [const Icon(Icons.circle, color: lime, size: 6), const SizedBox(width: 7), const Text('SYSTEM ONLINE', style: TextStyle(color: lime, fontSize: 7, letterSpacing: 1.4)), const Spacer(), Text('v 1.0.' + (spin.value * 99).floor().toString(), style: const TextStyle(color: muted, fontSize: 7))]),
+          ])),
+          const SizedBox(height: 13),
+          const Row(children: [Expanded(child: _Metric('01', 'CURIOSITY')), Expanded(child: _Metric('∞', 'IDEAS')), Expanded(child: _Metric('24/7', 'BUILD MODE'))]),
+        ])),
+      ]),
+    )));
   });
-  Widget floatTag(String s) => Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9), decoration: BoxDecoration(color: const Color(0xDD0C120D), border: Border.all(color: lime.withOpacity(.3)), borderRadius: BorderRadius.circular(4)), child: Text(s, style: const TextStyle(color: lime, fontSize: 8, letterSpacing: 1.2, fontWeight: FontWeight.bold)));
-  Widget eyebrow(String s) => Row(children: [Container(width: 24, height: 1, color: lime), const SizedBox(width: 11), Flexible(child: Text(s, style: const TextStyle(color: lime, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w800)))]);
-  Widget action(String s, VoidCallback f, bool fill) => ElevatedButton(onPressed: f, style: ElevatedButton.styleFrom(backgroundColor: fill ? lime : Colors.transparent, foregroundColor: fill ? bg : Colors.white, elevation: 0, side: fill ? BorderSide.none : BorderSide(color: Colors.white.withOpacity(.3)), padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 19), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3))), child: Text(s, style: const TextStyle(fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)));
-
-  Widget marquee() => Container(margin: const EdgeInsets.symmetric(vertical: 10), padding: const EdgeInsets.symmetric(vertical: 20), decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: Colors.white.withOpacity(.09)))), child: const Center(child: Text('SOFTWARE  ✳  ARTIFICIAL INTELLIGENCE  ✳  PRODUCT ENGINEERING  ✳  ROBOTICS  ✳', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF758078), fontSize: 9, letterSpacing: 2))));
-
-  Widget projects(bool wide) => Container(key: work, padding: EdgeInsets.fromLTRB(wide ? 100 : 22, 105, wide ? 100 : 22, 105), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    eyebrow('01  /  SELECTED EXPERIMENTS & PRODUCTS'), const SizedBox(height: 22),
-    Text('BUILT TO\nMOVE THINGS FORWARD.', style: TextStyle(fontSize: wide ? 58 : 37, height: 1, letterSpacing: -3, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 18), const Text('Real-world ideas I’ve taken from concept toward product.', style: TextStyle(color: muted, fontSize: 13)), const SizedBox(height: 42),
-    LayoutBuilder(builder: (_, c) { final cols = c.maxWidth > 900 ? 3 : c.maxWidth > 560 ? 2 : 1; return GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: cols, crossAxisSpacing: 15, mainAxisSpacing: 15, childAspectRatio: cols == 1 ? 1.12 : .76, children: const [
-      _Project('01', 'BRIKOOL', 'SERVICE MARKETPLACE', 'Making home services easier to discover, request and manage.', 'FLUTTER / FIREBASE', 'B', Color(0xFF294B31)),
-      _Project('02', 'FYCO', 'FASHION COMMERCE', 'A focused digital shopping experience built around product and brand.', 'ECOMMERCE / ANALYTICS', 'F', Color(0xFF53372E)),
-      _Project('03', 'LOCATION\nANDALOUS', 'MOBILITY PLATFORM', 'A modern car-rental journey with availability and booking workflows.', 'FLUTTER / FIREBASE', 'A', Color(0xFF303E54)),
-    ]); }),
-  ]));
-
-  Widget journey(bool wide) => Container(key: story, color: const Color(0xFF0B100C), padding: EdgeInsets.fromLTRB(wide ? 100 : 22, 105, wide ? 100 : 22, 105), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    eyebrow('02  /  THE LONG GAME'), const SizedBox(height: 22),
-    Text('A CURIOUS MIND.\nA BUILDER’S PATH.', style: TextStyle(fontSize: wide ? 58 : 39, height: 1, letterSpacing: -3, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 20), const SizedBox(width: 650, child: Text('My journey started at 10 years old with C. Every new discipline expanded the way I think about technology — from data and security to full products, cloud systems and AI.', style: TextStyle(color: muted, fontSize: 14, height: 1.9))),
-    const SizedBox(height: 48),
-    const _Step('01', 'AGE 10  /  THE FIRST SPARK', 'C programming', 'The beginning: logic, problem-solving and learning how software works from the ground up.'),
-    const _Step('02', 'THE DATA YEARS', 'Python & data analysis', 'Exploring data, finding patterns and turning information into insight.'),
-    const _Step('03', 'THINKING IN SYSTEMS', 'Cybersecurity', 'An exploration of digital security and how systems can be protected.'),
-    const _Step('04', 'FROM CODE TO PRODUCTS', 'Flutter · Dart · Firebase', 'Building cross-platform applications and connecting product experiences to cloud backends.'),
-    const _Step('05', 'RIGHT NOW  /  CHONGQING, CHINA', 'Computer Science · AI', 'Studying Computer Science at CQUPT, developing strong AI prompting skills and exploring intelligent systems and robotics.'),
-    const SizedBox(height: 22),
-    const Wrap(spacing: 8, runSpacing: 8, children: [_Chip('C'), _Chip('PYTHON'), _Chip('DATA ANALYSIS'), _Chip('CYBERSECURITY'), _Chip('FLUTTER'), _Chip('DART'), _Chip('FIREBASE'), _Chip('AI PROMPTING'), _Chip('ROBOTICS')]),
-  ]));
-
-  Widget contactSection(bool wide) => Container(key: contact, padding: EdgeInsets.fromLTRB(wide ? 100 : 22, 110, wide ? 100 : 22, 110), child: Stack(children: [
-    Positioned(right: 0, top: 0, child: Text('N/', style: TextStyle(fontSize: wide ? 190 : 110, height: .8, color: lime.withOpacity(.055), fontWeight: FontWeight.w900, letterSpacing: -15))),
-    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [eyebrow('03  /  NEXT IS BUILT TOGETHER'), const SizedBox(height: 24), Text('LET’S MAKE\nSOMETHING\nMATTER.', style: TextStyle(fontSize: wide ? 76 : 48, height: .94, letterSpacing: -4, fontWeight: FontWeight.w900)), const SizedBox(height: 22), const Text('Open to ambitious collaborations, product ideas and conversations about technology.', style: TextStyle(color: muted, fontSize: 14, height: 1.8)), const SizedBox(height: 30), action('START A CONVERSATION ↗', () {}, true), const SizedBox(height: 14), const Text('CONTACT DETAILS TO BE ADDED BEFORE LAUNCH', style: TextStyle(color: Color(0xFF657067), fontSize: 8, letterSpacing: 1.5))]),
-  ]));
-  Widget footer() => const Padding(padding: EdgeInsets.fromLTRB(22, 24, 22, 30), child: Row(children: [Text('NOVARYX', style: TextStyle(color: lime, fontWeight: FontWeight.w900, letterSpacing: 2)), Spacer(), Text('IDEAS INTO REALITY  ·  2026', style: TextStyle(color: Color(0xFF68736B), fontSize: 8, letterSpacing: 1.4))]));
-}
-
-class _Stat extends StatelessWidget { final String n, label; const _Stat(this.n, this.label); @override Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(n, style: const TextStyle(color: lime, fontSize: 25, fontWeight: FontWeight.w900)), const SizedBox(height: 5), Text(label, style: const TextStyle(color: Color(0xFF7D887F), fontSize: 8, letterSpacing: 1.1))]); }
-
-class _Project extends StatefulWidget {
-  final String number, name, category, description, stack, glyph; final Color accent;
-  const _Project(this.number, this.name, this.category, this.description, this.stack, this.glyph, this.accent);
-  @override State<_Project> createState() => _ProjectState();
-}
-class _ProjectState extends State<_Project> {
-  bool hover = false;
-  @override Widget build(BuildContext context) => MouseRegion(onEnter: (_) => setState(() => hover = true), onExit: (_) => setState(() => hover = false), child: AnimatedContainer(duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic, transform: Matrix4.identity()..translate(0.0, hover ? -9.0 : 0.0), padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: const Color(0xFF0D130F), border: Border.all(color: hover ? lime.withOpacity(.65) : Colors.white.withOpacity(.09)), borderRadius: BorderRadius.circular(8), boxShadow: hover ? [BoxShadow(color: lime.withOpacity(.1), blurRadius: 35)] : []), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Row(children: [Text(widget.number, style: const TextStyle(color: muted, fontSize: 10)), const Spacer(), Icon(Icons.arrow_outward, color: hover ? lime : muted, size: 17)]), const Spacer(),
-    Container(height: 145, width: double.infinity, decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [widget.accent, bg])), child: Stack(children: [Positioned(right: 10, top: -35, child: Text(widget.glyph, style: TextStyle(fontSize: 180, height: 1, fontWeight: FontWeight.w900, color: Colors.white.withOpacity(.08), letterSpacing: -15))), const Positioned(left: 16, bottom: 14, child: Text('NOVARYX / CASE STUDY', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: 1.4)))])),
-    const SizedBox(height: 22), Text(widget.category, style: const TextStyle(color: lime, fontSize: 8, letterSpacing: 1.5, fontWeight: FontWeight.bold)), const SizedBox(height: 10), Text(widget.name, style: const TextStyle(color: Colors.white, fontSize: 24, height: 1, letterSpacing: -1, fontWeight: FontWeight.w900)), const SizedBox(height: 12), Text(widget.description, style: const TextStyle(color: muted, fontSize: 11, height: 1.7)), const Spacer(), Text(widget.stack, style: const TextStyle(color: Color(0xFF78847A), fontSize: 8, letterSpacing: 1.2)),
+  Widget _dot(Color c) => Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle));
+  Widget _code(String key, String value, Color color) => Padding(padding: const EdgeInsets.only(left: 14, bottom: 6), child: RichText(text: TextSpan(style: const TextStyle(fontSize: 9, fontFamily: 'monospace'), children: [
+    TextSpan(text: '$key: ', style: const TextStyle(color: Color(0xFF9DA9A1))), TextSpan(text: value, style: TextStyle(color: color)), const TextSpan(text: ',', style: TextStyle(color: muted)),
   ])));
+
+  Widget ticker() => Container(margin: const EdgeInsets.symmetric(vertical: 8), padding: const EdgeInsets.symmetric(vertical: 18), decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: Colors.white.withValues(alpha: .1)))), child: const Center(child: Text('CURIOSITY ✳ CODE ✳ CREATE ✳ REPEAT ✳ CURIOSITY ✳ CODE ✳ CREATE', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF7B877E), fontSize: 9, letterSpacing: 2))));
+
+  Widget aboutSection(bool wide, double gutter) => Container(key: about, padding: EdgeInsets.fromLTRB(gutter, 95, gutter, 95), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    sectionLabel('01 / THE PERSON BEHIND THE PIXELS'),
+    const SizedBox(height: 25),
+    if (wide) Row(crossAxisAlignment: CrossAxisAlignment.center, children: [Expanded(flex: 9, child: avatarPortrait()), const SizedBox(width: 60), Expanded(flex: 11, child: aboutCopy())])
+    else Column(children: [avatarPortrait(), const SizedBox(height: 32), aboutCopy()]),
+  ]));
+
+  Widget avatarPortrait() => AnimatedBuilder(animation: float, builder: (_, __) => Container(
+    height: 420, alignment: Alignment.bottomCenter,
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: const Color(0xFF131B15), border: Border.all(color: lime.withValues(alpha: .22)), boxShadow: [BoxShadow(color: lime.withValues(alpha: .06 + float.value * .04), blurRadius: 50)]),
+    child: Stack(children: [
+      Positioned.fill(child: ClipRRect(borderRadius: BorderRadius.circular(8), child: CustomPaint(painter: PortraitGrid()))),
+      Positioned.fill(child: Image.asset('assets/images/portfolioimage.png', fit: BoxFit.contain, alignment: Alignment.bottomCenter, errorBuilder: (_, __, ___) => const Icon(Icons.person, size: 150, color: lime))),
+      Positioned(left: 15, top: 15, child: label('IDENTITY / 001')),
+      Positioned(right: 15, bottom: 15, child: label('ZAKARIA FAHSI')),
+    ]),
+  ));
+
+  Widget aboutCopy() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    const Text('MORE THAN\\nJUST A DEVELOPER.', style: TextStyle(fontSize: 40, height: 1, letterSpacing: -2.5, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 20),
+    const Text('I’m Zakaria — a Moroccan computer science student in Chongqing, China. I started coding at 10, and I’ve been chasing the next challenge ever since.', style: TextStyle(color: muted, fontSize: 14, height: 1.9)),
+    const SizedBox(height: 13),
+    const Text('From C and Python to Flutter, Firebase and AI prompting, I love connecting different fields to build useful products. I’m especially excited by intelligent systems, robotics and ideas that feel a little impossible at first.', style: TextStyle(color: muted, fontSize: 14, height: 1.9)),
+    const SizedBox(height: 23),
+    const Wrap(spacing: 8, runSpacing: 8, children: [_Skill('MOROCCO 🇲🇦'), _Skill('CQUPT · CHINA 🇨🇳'), _Skill('CS STUDENT'), _Skill('PRODUCT BUILDER'), _Skill('AI EXPLORER')]),
+  ]);
+
+  Widget workSection(bool wide, double gutter) => Container(key: work, color: const Color(0xFF0B100D), padding: EdgeInsets.fromLTRB(gutter, 95, gutter, 95), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    sectionLabel('02 / THINGS I’VE PUT INTO MOTION'),
+    const SizedBox(height: 22),
+    Text('IDEAS, MEET\\nEXECUTION.', style: TextStyle(fontSize: wide ? 62 : 42, height: .95, letterSpacing: -4, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 16),
+    const Text('A few products and experiments from my builder journey.', style: TextStyle(color: muted, fontSize: 13)),
+    const SizedBox(height: 35),
+    LayoutBuilder(builder: (_, c) {
+      final columns = c.maxWidth > 900 ? 3 : c.maxWidth > 580 ? 2 : 1;
+      return GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: columns, crossAxisSpacing: 14, mainAxisSpacing: 14, childAspectRatio: columns == 1 ? 1.3 : .9, children: const [
+        _ProjectCard('01', 'BRIKOOL', 'A home-services marketplace', 'FLUTTER / FIREBASE', Color(0xFF294B31), 'B'),
+        _ProjectCard('02', 'FYCO', 'A fashion e-commerce experience', 'COMMERCE / ANALYTICS', Color(0xFF573A32), 'F'),
+        _ProjectCard('03', 'LOCATION ANDALOUS', 'A modern car-rental platform', 'FLUTTER / FIREBASE', Color(0xFF34465D), 'A'),
+      ]);
+    }),
+  ]));
+
+  Widget gallerySection(bool wide, double gutter) => Container(key: gallery, padding: EdgeInsets.fromLTRB(gutter, 95, gutter, 95), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    sectionLabel('03 / OUTSIDE THE CODE'),
+    const SizedBox(height: 22),
+    Text('A FEW FRAMES\\nOF MY WORLD.', style: TextStyle(fontSize: wide ? 60 : 41, height: .95, letterSpacing: -3.5, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 13),
+    const Text('A little personality behind the projects.', style: TextStyle(color: muted, fontSize: 13)),
+    const SizedBox(height: 32),
+    LayoutBuilder(builder: (_, c) {
+      if (c.maxWidth > 750) return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(flex: 6, child: galleryFrame('THE BUILDER', 'Portrait / avatar', Alignment.topCenter, 350)),
+        const SizedBox(width: 14),
+        Expanded(flex: 5, child: Padding(padding: const EdgeInsets.only(top: 55), child: galleryFrame('THE THINKER', 'Curiosity in progress', Alignment.center, 285))),
+        const SizedBox(width: 14),
+        Expanded(flex: 5, child: galleryFrame('THE JOURNEY', 'Always exploring', Alignment.bottomCenter, 350)),
+      ]);
+      return Column(children: [
+        galleryFrame('THE BUILDER', 'Portrait / avatar', Alignment.topCenter, 360),
+        const SizedBox(height: 14), galleryFrame('THE THINKER', 'Curiosity in progress', Alignment.center, 300),
+        const SizedBox(height: 14), galleryFrame('THE JOURNEY', 'Always exploring', Alignment.bottomCenter, 360),
+      ]);
+    }),
+    const SizedBox(height: 14),
+    const Text('AVATAR-BASED PREVIEW: REPLACE THESE WITH YOUR ORIGINAL PHOTOS TO MAKE THIS A PERSONAL PHOTO GALLERY.', style: TextStyle(color: Color(0xFF78847A), fontSize: 8, height: 1.6, letterSpacing: .8)),
+  ]));
+
+  Widget galleryFrame(String title, String subtitle, Alignment alignment, double height) => Container(height: height, clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: const Color(0xFF101614), borderRadius: BorderRadius.circular(7), border: Border.all(color: Colors.white.withValues(alpha: .12))), child: Stack(fit: StackFit.expand, children: [
+    Image.asset('assets/images/portfolioimage.png', fit: BoxFit.cover, alignment: alignment),
+    DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: .82)]))),
+    Positioned(left: 15, bottom: 16, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: const TextStyle(color: lime, fontSize: 8, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 5), Text(subtitle, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+    ])),
+  ]));
+
+  Widget journey(bool wide, double gutter) => Container(color: const Color(0xFF0B100D), padding: EdgeInsets.fromLTRB(gutter, 95, gutter, 95), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    sectionLabel('04 / THE ROAD SO FAR'),
+    const SizedBox(height: 22),
+    Text('STARTED AT 10.\\nSTILL JUST GETTING STARTED.', style: TextStyle(fontSize: wide ? 54 : 36, height: 1, letterSpacing: -3, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 35),
+    const _Timeline('01', 'AGE 10', 'C programming', 'My first language. The start of a lifelong obsession with how technology works.'),
+    const _Timeline('02', 'NEXT CHAPTER', 'Python & data analysis', 'Learning to work with data, explore patterns and think analytically.'),
+    const _Timeline('03', 'EXPLORATION', 'Cybersecurity', 'A first look into digital security, vulnerabilities and protecting systems.'),
+    const _Timeline('04', 'BUILDING PRODUCTS', 'Flutter · Dart · Firebase', 'Turning ideas into mobile and web products with real backends and user flows.'),
+    const _Timeline('05', 'NOW · CHONGQING, CHINA', 'Computer Science & AI', 'Studying at CQUPT, developing AI prompting expertise and exploring robotics and intelligent systems.'),
+  ]));
+
+  Widget contactSection(bool wide, double gutter) => Container(key: contact, padding: EdgeInsets.fromLTRB(gutter, 100, gutter, 95), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    sectionLabel('05 / YOUR MOVE'),
+    const SizedBox(height: 24),
+    Text('GOT A BIG\\nIDEA? LET’S\\nBUILD IT.', style: TextStyle(fontSize: wide ? 82 : 54, height: .9, letterSpacing: -5, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 20),
+    const Text('I’m always interested in ambitious projects, creative collaborations and conversations about what comes next.', style: TextStyle(color: muted, fontSize: 14, height: 1.8)),
+    const SizedBox(height: 25),
+    action('SAY HELLO ↗', () {}, true),
+    const SizedBox(height: 12),
+    const Text('CONTACT LINK WILL BE CONNECTED BEFORE LAUNCH', style: TextStyle(color: muted, fontSize: 8, letterSpacing: 1.2)),
+  ]));
+
+  Widget sectionLabel(String s) => Row(children: [Container(width: 24, height: 1, color: lime), const SizedBox(width: 10), Text(s, style: const TextStyle(color: lime, fontSize: 9, letterSpacing: 1.6, fontWeight: FontWeight.w800))]);
+  Widget label(String s) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), decoration: BoxDecoration(color: const Color(0xDD080C09), border: Border.all(color: lime.withValues(alpha: .3)), borderRadius: BorderRadius.circular(3)), child: Text(s, style: const TextStyle(color: lime, fontSize: 8, letterSpacing: 1.2)));
+  Widget action(String s, VoidCallback f, bool filled) => ElevatedButton(onPressed: f, style: ElevatedButton.styleFrom(backgroundColor: filled ? lime : Colors.transparent, foregroundColor: filled ? bg : Colors.white, elevation: 0, side: filled ? BorderSide.none : BorderSide(color: Colors.white.withValues(alpha: .3)), padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))), child: Text(s, style: const TextStyle(fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)));
+  Widget footer() => Padding(padding: const EdgeInsets.fromLTRB(20, 24, 20, 30), child: Row(children: [const Text('N/ NOVARYX', style: TextStyle(color: lime, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 2)), const Spacer(), const Text('MADE WITH CURIOSITY · © 2026', style: TextStyle(color: muted, fontSize: 8, letterSpacing: 1))]));
 }
 
-class _Step extends StatelessWidget {
-  final String n, era, title, desc; const _Step(this.n, this.era, this.title, this.desc);
-  @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 29), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    SizedBox(width: 48, child: Text(n, style: const TextStyle(color: lime, fontSize: 12, fontWeight: FontWeight.w900))),
-    Expanded(child: Container(padding: const EdgeInsets.only(left: 20, bottom: 5), decoration: const BoxDecoration(border: Border(left: BorderSide(color: Color(0xFF3B4C3D)))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(era, style: const TextStyle(color: Color(0xFF758178), fontSize: 8, letterSpacing: 1.5, fontWeight: FontWeight.bold)), const SizedBox(height: 8), Text(title, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)), const SizedBox(height: 7), Text(desc, style: const TextStyle(color: muted, fontSize: 12, height: 1.75)),
+class _Metric extends StatelessWidget {
+  final String value, label;
+  const _Metric(this.value, this.label);
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(value, style: const TextStyle(color: lime, fontSize: 18, fontWeight: FontWeight.w900)),
+    Text(label, style: const TextStyle(color: muted, fontSize: 7, letterSpacing: 1)),
+  ]);
+}
+class _Skill extends StatelessWidget {
+  final String label;
+  const _Skill(this.label);
+  @override
+  Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9), decoration: BoxDecoration(border: Border.all(color: lime.withValues(alpha: .22)), borderRadius: BorderRadius.circular(3)), child: Text(label, style: const TextStyle(color: Color(0xFFB9C2BA), fontSize: 8, letterSpacing: 1)));
+}
+class _ProjectCard extends StatefulWidget {
+  final String number, name, description, stack, glyph;
+  final Color color;
+  const _ProjectCard(this.number, this.name, this.description, this.stack, this.color, this.glyph);
+  @override
+  State<_ProjectCard> createState() => _ProjectCardState();
+}
+class _ProjectCardState extends State<_ProjectCard> {
+  bool hover = false;
+  @override
+  Widget build(BuildContext context) => MouseRegion(onEnter: (_) => setState(() => hover = true), onExit: (_) => setState(() => hover = false), child: AnimatedContainer(
+    duration: const Duration(milliseconds: 260),
+    transform: Matrix4.translationValues(0, hover ? -8 : 0, 0),
+    padding: const EdgeInsets.all(22),
+    decoration: BoxDecoration(color: const Color(0xFF111815), borderRadius: BorderRadius.circular(7), border: Border.all(color: hover ? lime.withValues(alpha: .65) : Colors.white.withValues(alpha: .1)), boxShadow: hover ? [BoxShadow(color: lime.withValues(alpha: .09), blurRadius: 30)] : []),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Text(widget.number, style: const TextStyle(color: muted, fontSize: 9)), const Spacer(), Icon(Icons.arrow_outward, color: hover ? lime : muted)]),
+      const Spacer(),
+      Container(height: 125, width: double.infinity, decoration: BoxDecoration(gradient: LinearGradient(colors: [widget.color, bg]), borderRadius: BorderRadius.circular(5)), child: Center(child: Text(widget.glyph, style: TextStyle(color: Colors.white.withValues(alpha: .13), fontSize: 115, fontWeight: FontWeight.w900)))),
+      const SizedBox(height: 20),
+      Text(widget.name, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -1)),
+      const SizedBox(height: 8),
+      Text(widget.description, style: const TextStyle(color: muted, fontSize: 11)),
+      const Spacer(),
+      Text(widget.stack, style: const TextStyle(color: lime, fontSize: 8, letterSpacing: 1.3)),
+    ]),
+  ));
+}
+class _Timeline extends StatelessWidget {
+  final String number, date, title, description;
+  const _Timeline(this.number, this.date, this.title, this.description);
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 25), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    SizedBox(width: 42, child: Text(number, style: const TextStyle(color: lime, fontSize: 11, fontWeight: FontWeight.w900))),
+    Expanded(child: Container(padding: const EdgeInsets.only(left: 19, bottom: 5), decoration: const BoxDecoration(border: Border(left: BorderSide(color: Color(0xFF405044)))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(date, style: const TextStyle(color: muted, fontSize: 8, letterSpacing: 1.5)),
+      const SizedBox(height: 7),
+      Text(title, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 6),
+      Text(description, style: const TextStyle(color: muted, fontSize: 12, height: 1.7)),
     ]))),
   ]));
 }
-class _Chip extends StatelessWidget { final String s; const _Chip(this.s); @override Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), decoration: BoxDecoration(border: Border.all(color: lime.withOpacity(.18)), borderRadius: BorderRadius.circular(3)), child: Text(s, style: const TextStyle(color: Color(0xFFB7C1B8), fontSize: 8, letterSpacing: 1.1))); }
-
-class Atmosphere extends CustomPainter {
-  final double t; Atmosphere(this.t);
-  @override void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = lime.withOpacity(.035)..strokeWidth = .6; const step = 54.0; final drift = t * step;
-    for (double x = -step + drift; x < size.width + step; x += step) canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
-    for (double y = -step + drift; y < size.height + step; y += step) canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
-    for (int i = 0; i < 65; i++) { final x = ((i * 137.5) % size.width + math.sin(t * math.pi * 2 + i) * 12) % size.width; final y = ((i * 83.7) % size.height + t * 22) % size.height; final dot = Paint()..color = lime.withOpacity(.12 + .15 * (.5 + .5 * math.sin(t * math.pi * 2 + i))); canvas.drawCircle(Offset(x, y), i % 7 == 0 ? 1.5 : .7, dot); }
-    final y = (t * size.height) % size.height; final scan = Paint()..shader = LinearGradient(colors: [Colors.transparent, lime.withOpacity(.025), Colors.transparent]).createShader(Rect.fromLTWH(0, y, size.width, 90)); canvas.drawRect(Rect.fromLTWH(0, y, size.width, 90), scan);
+class StarGrid extends CustomPainter {
+  final double phase;
+  StarGrid(this.phase);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = lime.withValues(alpha: .035)..strokeWidth = .6;
+    const step = 58.0;
+    final drift = phase * step;
+    for (double x = -step + drift; x < size.width + step; x += step) { canvas.drawLine(Offset(x, 0), Offset(x, size.height), p); }
+    for (double y = -step + drift; y < size.height + step; y += step) { canvas.drawLine(Offset(0, y), Offset(size.width, y), p); }
+    for (int i = 0; i < 55; i++) {
+      final x = (i * 139.7) % size.width;
+      final y = ((i * 81.3) + phase * 40) % size.height;
+      final dot = Paint()..color = lime.withValues(alpha: .06 + .1 * (.5 + .5 * math.sin(phase * math.pi * 2 + i)));
+      canvas.drawCircle(Offset(x, y), i % 8 == 0 ? 1.4 : .7, dot);
+    }
   }
-  @override bool shouldRepaint(covariant Atmosphere old) => old.t != t;
+  @override
+  bool shouldRepaint(covariant StarGrid oldDelegate) => oldDelegate.phase != phase;
+}
+class PortraitGrid extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = lime.withValues(alpha: .06)..strokeWidth = .5;
+    for (double x = 0; x < size.width; x += 32) { canvas.drawLine(Offset(x, 0), Offset(x, size.height), p); }
+    for (double y = 0; y < size.height; y += 32) { canvas.drawLine(Offset(0, y), Offset(size.width, y), p); }
+  }
+  @override
+  bool shouldRepaint(covariant PortraitGrid oldDelegate) => false;
 }
