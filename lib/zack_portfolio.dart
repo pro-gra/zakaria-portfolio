@@ -103,7 +103,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
       height: heroHeight,
       child: Stack(fit: StackFit.expand, children: [
         Transform.translate(
-          offset: Offset(0, -math.min(_offset * .12, 100)),
+          offset: Offset(0, -math.min(_offset * .12, 100).toDouble()),
           child: Image.network(_office, fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Container(color: const Color(0xFF20262A))),
         ),
