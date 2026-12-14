@@ -198,12 +198,32 @@ class _PortfolioHomeState extends State<PortfolioHome> with SingleTickerProvider
     ]) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_eyebrow('02 / THE MINDSET'), const SizedBox(height: 30), _aboutText()]),
   );
   Widget _aboutText() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    const Text('CURIOUS BY DEFAULT.\nBUILDER BY NATURE.', style: TextStyle(fontSize: 36, height: 1.1, letterSpacing: -1.7, fontWeight: FontWeight.w800)),
+    const Text('FROM MY FIRST LINE OF C\nTO BUILDING WHAT’S NEXT.', style: TextStyle(fontSize: 36, height: 1.1, letterSpacing: -1.7, fontWeight: FontWeight.w800)),
     const SizedBox(height: 22),
-    const Text('I’m studying computer science at CQUPT in Chongqing. Beyond the classroom, I’m interested in artificial intelligence, machine learning, robotics and the craft of building useful products.\n\nI enjoy moving between disciplines — from shaping an idea and designing its experience to engineering the system that makes it work.', style: TextStyle(color: muted, fontSize: 14, height: 1.9)),
+    const Text('My journey with technology started when I was 10 years old, writing C and discovering how code can turn ideas into something real. That curiosity kept pulling me into new fields. Today, I’m a Computer Science student at CQUPT in Chongqing, China, building products while continuing to explore the technologies shaping the future.', style: TextStyle(color: muted, fontSize: 14, height: 1.9)),
+    const SizedBox(height: 38),
+    _journeyStep('01', 'AGE 10  /  THE FIRST LINE', 'C programming', 'I began with C, developing my foundations in logic, problem-solving and the fundamentals of programming.'),
+    _journeyStep('02', 'NEXT  /  DATA & AUTOMATION', 'Python', 'I moved into Python and explored data analysis, learning to work with information, find patterns and turn data into insight.'),
+    _journeyStep('03', 'EXPLORATION  /  SECURITY', 'Cybersecurity', 'I explored the fundamentals of cybersecurity and developed an appreciation for how systems can be protected and understood.'),
+    _journeyStep('04', 'BUILDING  /  PRODUCTS & CLOUD', 'Flutter · Dart · Firebase', 'I brought my skills into product development, building cross-platform experiences and learning to connect applications to real backend services with Firebase.'),
+    _journeyStep('05', 'NOW  /  AI & COMPUTER SCIENCE', 'AI prompting · Computer Science', 'I’ve developed strong AI prompting skills and use AI as a practical tool for thinking, building and accelerating workflows. I’m currently studying Computer Science at CQUPT in China, with a growing focus on AI, robotics and ambitious technology products.'),
     const SizedBox(height: 30),
-    Wrap(spacing: 9, runSpacing: 9, children: const [_Tag('PRODUCT THINKING'), _Tag('FULL-STACK DEVELOPMENT'), _Tag('AI & MACHINE LEARNING'), _Tag('ROBOTICS')]),
+    Wrap(spacing: 9, runSpacing: 9, children: const [_Tag('C & PYTHON'), _Tag('DATA ANALYSIS'), _Tag('CYBERSECURITY FUNDAMENTALS'), _Tag('FLUTTER & DART'), _Tag('FIREBASE'), _Tag('AI PROMPTING'), _Tag('COMPUTER SCIENCE'), _Tag('ROBOTICS')]),
   ]);
+
+  Widget _journeyStep(String number, String label, String title, String description) => Padding(
+    padding: const EdgeInsets.only(bottom: 25),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(width: 42, child: Text(number, style: const TextStyle(color: lime, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2))),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: const TextStyle(color: Color(0xFF687176), fontSize: 8, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 7),
+        Text(title, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.4)),
+        const SizedBox(height: 7),
+        Text(description, style: const TextStyle(color: muted, fontSize: 12, height: 1.75)),
+      ])),
+    ]),
+  );
 
   Widget _contact(bool wide) => Container(
     key: contactKey,
