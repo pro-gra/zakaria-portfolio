@@ -6,6 +6,7 @@ const _bg = Color(0xFF0C0C0C);
 const _ink = Color(0xFFD7E2EA);
 const _muted = Color(0xFF9AA5AD);
 const _accent = Color(0xFFC7F36B);
+const _workspace = 'assets/images/workspace.png';
 const _office = 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2400&q=90';
 const _desk = 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=85';
 const _city = 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=85';
@@ -104,7 +105,7 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
       child: Stack(fit: StackFit.expand, children: [
         Transform.translate(
           offset: Offset(0, -math.min(_offset * .12, 100).toDouble()),
-          child: Image.network(_office, fit: BoxFit.cover,
+          child: Image.asset(_workspace, fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Container(color: const Color(0xFF20262A))),
         ),
         const DecoratedBox(decoration: BoxDecoration(
@@ -327,13 +328,13 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
       if (wide) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(flex: 5, child: _galleryImage('THE AVATAR', 'A digital portrait of me', 'assets/images/portfolioimage.png', 440, true)),
         const SizedBox(width: 14),
-        Expanded(flex: 4, child: Padding(padding: const EdgeInsets.only(top: 58), child: _galleryImage('THE WORKSPACE', 'Where ideas take shape', _office, 310, false))),
+        Expanded(flex: 4, child: Padding(padding: const EdgeInsets.only(top: 58), child: _galleryImage('THE WORKSPACE', 'Where ideas take shape', _workspace, 310, true))),
         const SizedBox(width: 14),
         Expanded(flex: 4, child: _galleryImage('LATE NIGHT IDEAS', 'Always learning, always building', _desk, 390, false)),
       ]) else Column(children: [
         _galleryImage('THE AVATAR', 'A digital portrait of me', 'assets/images/portfolioimage.png', 410, true),
         const SizedBox(height: 14),
-        _galleryImage('THE WORKSPACE', 'Where ideas take shape', _office, 280, false),
+        _galleryImage('THE WORKSPACE', 'Where ideas take shape', _workspace, 280, true),
         const SizedBox(height: 14),
         _galleryImage('LATE NIGHT IDEAS', 'Always learning, always building', _desk, 300, false),
       ]),
