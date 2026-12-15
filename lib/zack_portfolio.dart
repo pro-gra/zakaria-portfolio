@@ -239,29 +239,6 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: _accent,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(color: _accent, blurRadius: 14, spreadRadius: 2),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 11),
-                      Text(
-                        'MOROCCAN BUILDER  /  BASED IN CHINA',
-                        style: TextStyle(
-                          color: _ink.withValues(alpha: .88),
-                          fontSize: 11,
-                          letterSpacing: 2.1,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ]),
                     const Spacer(),
                     Text(
                       'CURIOUS BY NATURE.\nBUILDER BY CHOICE.',
@@ -278,11 +255,11 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'I’M ZACK.',
+                        'I’M ZAKARIA.',
                         style: GoogleFonts.kanit(
-                          fontSize: 184,
+                          fontSize: 156,
                           height: .84,
-                          letterSpacing: -10,
+                          letterSpacing: -8,
                           fontWeight: FontWeight.w900,
                           color: _ink,
                         ),
@@ -353,28 +330,6 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: _accent,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(color: _accent, blurRadius: 12, spreadRadius: 2),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    Text(
-                      'MOROCCAN BUILDER  /  BASED IN CHINA',
-                      style: TextStyle(
-                        color: _ink.withValues(alpha: .9),
-                        fontSize: 8,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                  ]),
                   const Spacer(),
                   Text(
                     'CURIOUS BY NATURE.  BUILDER BY CHOICE.',
@@ -389,11 +344,11 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'I’M ZACK.',
+                      'I’M ZAKARIA.',
                       style: GoogleFonts.kanit(
-                        fontSize: 112,
+                        fontSize: 88,
                         height: .86,
-                        letterSpacing: -6,
+                        letterSpacing: -4,
                         fontWeight: FontWeight.w900,
                         color: _ink,
                       ),
@@ -472,15 +427,45 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
     ]),
   );
 
-  Widget _marqueeLine(String text, {required bool reverse}) => ClipRect(
-    child: AnimatedBuilder(animation: _marquee, builder: (_, __) {
-      final shift = (_marquee.value * 420) * (reverse ? -1 : 1);
-      return Transform.translate(offset: Offset(shift, 0),
-        child: Row(mainAxisSize: MainAxisSize.min, children: List.generate(4, (_) => Padding(
-          padding: const EdgeInsets.only(right: 26),
-          child: Text(text, style: TextStyle(color: _ink.withValues(alpha: .72), fontSize: 15, letterSpacing: 2.2, fontWeight: FontWeight.w600)),
-        ))));
-    }),
+  Widget _marqueeLine(String text, {required bool reverse}) => LayoutBuilder(
+    builder: (context, constraints) => ClipRect(
+      child: SizedBox(
+        width: constraints.maxWidth,
+        child: AnimatedBuilder(
+          animation: _marquee,
+          builder: (_, __) {
+            final shift = (_marquee.value * 420) * (reverse ? -1 : 1);
+            return Transform.translate(
+              offset: Offset(shift, 0),
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                minWidth: 0,
+                maxWidth: double.infinity,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(
+                    4,
+                    (_) => Padding(
+                      padding: const EdgeInsets.only(right: 26),
+                      child: Text(
+                        text,
+                        softWrap: false,
+                        style: TextStyle(
+                          color: _ink.withValues(alpha: .72),
+                          fontSize: 15,
+                          letterSpacing: 2.2,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ),
   );
 
   Widget _aboutSection(bool wide, double pad) => Container(
@@ -571,11 +556,11 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
       const Text('Real products, real problems, and a lot of learning along the way.',
         style: TextStyle(color: _muted, fontSize: 15, height: 1.7)),
       const SizedBox(height: 40),
-      _projectCard('01', 'BRIKOOL', 'A service marketplace connecting customers with local professionals.', 'FLUTTER  /  FIREBASE  /  MARKETPLACE', 'B', const Color(0xFF314D3A), wide, _desk),
+      _projectCard('01', 'BRIKOOL', 'A service marketplace connecting customers with local professionals.', 'FLUTTER  /  FIREBASE  /  MARKETPLACE', 'B', const Color(0xFF314D3A), wide, 'https://cdn.dribbble.com/userupload/45934495/file/f3da70246a82499078bd0ffa56c3095f.png?resize=1600x1200'),
       const SizedBox(height: 18),
-      _projectCard('02', 'FYCO', 'A fashion e-commerce experience built around product presentation and conversion.', 'ECOMMERCE  /  ANALYTICS  /  FIREBASE', 'F', const Color(0xFF664A43), wide, _office),
+      _projectCard('02', 'FYCO', 'A fashion e-commerce experience built around product presentation and conversion.', 'ECOMMERCE  /  ANALYTICS  /  FIREBASE', 'F', const Color(0xFF664A43), wide, 'https://cdn.dribbble.com/userupload/45472131/file/142359c6f5af4cedc79227f5dda39f78.png?format=webp&resize=1200x900&vertical=center'),
       const SizedBox(height: 18),
-      _projectCard('03', 'LOCATION ANDALOUS', 'A modern car-rental platform with booking flows and fleet management.', 'FLUTTER  /  FIREBASE  /  AUTOMOTIVE', 'A', const Color(0xFF3C5267), wide, _city),
+      _projectCard('03', 'LOCATION ANDALOUS', 'A modern car-rental platform with booking flows and fleet management.', 'FLUTTER  /  FIREBASE  /  AUTOMOTIVE', 'A', const Color(0xFF3C5267), wide, 'https://carrent.aanwebsolutions.com/home6.jpg'),
     ]),
   );
 
@@ -734,7 +719,7 @@ class _HoverProjectState extends State<_HoverProject> {
         Image.network(widget.image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: widget.tint)),
         Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
           colors: [widget.tint.withValues(alpha: .75), Colors.transparent]))),
-        Center(child: Text(widget.letter, style: GoogleFonts.kanit(color: Colors.white.withValues(alpha: .8), fontSize: 150, height: 1, fontWeight: FontWeight.w900))),
+
         Positioned(left: 15, bottom: 14, child: Text('SELECTED BUILD  /  2026', style: TextStyle(color: Colors.white.withValues(alpha: .9), fontSize: 8, letterSpacing: 1.4))),
       ]),
     ),
