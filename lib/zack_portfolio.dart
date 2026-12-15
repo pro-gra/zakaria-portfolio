@@ -428,19 +428,20 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   );
 
   Widget _marqueeLine(String text, {required bool reverse}) => LayoutBuilder(
-    builder: (context, constraints) => ClipRect(
-      child: SizedBox(
-        width: constraints.maxWidth,
-        child: AnimatedBuilder(
-          animation: _marquee,
-          builder: (_, __) {
-            final shift = (_marquee.value * 420) * (reverse ? -1 : 1);
-            return Transform.translate(
-              offset: Offset(shift, 0),
-              child: OverflowBox(
-                alignment: Alignment.centerLeft,
-                minWidth: 0,
-                maxWidth: double.infinity,
+    builder: (context, constraints) {
+      final availableWidth = constraints.maxWidth.isFinite
+          ? constraints.maxWidth
+          : MediaQuery.sizeOf(context).width;
+      return SizedBox(
+        width: availableWidth,
+        height: 26,
+        child: ClipRect(
+          child: AnimatedBuilder(
+            animation: _marquee,
+            builder: (_, __) {
+              final shift = (_marquee.value * 420) * (reverse ? -1 : 1);
+              return Transform.translate(
+                offset: Offset(shift, 0),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(
@@ -450,6 +451,8 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
                       child: Text(
                         text,
                         softWrap: false,
+                        maxLines: 1,
+                        overflow: TextOverflow.visible,
                         style: TextStyle(
                           color: _ink.withValues(alpha: .72),
                           fontSize: 15,
@@ -460,12 +463,12 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 
   Widget _aboutSection(bool wide, double pad) => Container(
