@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const _bg = Color(0xFF0C0C0C);
 const _ink = Color(0xFFD7E2EA);
@@ -38,7 +39,6 @@ class PortfolioPage extends StatefulWidget {
 class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateMixin {
   final _scroll = ScrollController();
   final _home = GlobalKey(), _about = GlobalKey(), _expertise = GlobalKey(), _projects = GlobalKey(), _gallery = GlobalKey(), _contact = GlobalKey();
-  late final _marquee = AnimationController(vsync: this, duration: const Duration(seconds: 34))..repeat();
   late final _float = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat(reverse: true);
   double _offset = 0;
   bool _menuOpen = false;
@@ -54,7 +54,6 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
   @override
   void dispose() {
     _scroll.dispose();
-    _marquee.dispose();
     _float.dispose();
     super.dispose();
   }
@@ -419,56 +418,39 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
     child: TextButton(onPressed: () => _go(key), child: Text(label, style: const TextStyle(color: _ink, letterSpacing: 2))));
 
   Widget _marqueeSection() => Container(
-    color: _bg, padding: const EdgeInsets.symmetric(vertical: 30),
-    child: Column(children: [
-      _marqueeLine('IDEAS INTO PRODUCTS  ✳  BUILD WITH PURPOSE  ✳  STAY CURIOUS  ✳  ', reverse: false),
-      const SizedBox(height: 8),
-      _marqueeLine('CODE  ✳  DESIGN  ✳  EXPERIMENT  ✳  REPEAT  ✳  ', reverse: true),
-    ]),
-  );
-
-  Widget _marqueeLine(String text, {required bool reverse}) => LayoutBuilder(
-    builder: (context, constraints) {
-      final availableWidth = constraints.maxWidth.isFinite
-          ? constraints.maxWidth
-          : MediaQuery.sizeOf(context).width;
-      return SizedBox(
-        width: availableWidth,
-        height: 26,
-        child: ClipRect(
-          child: AnimatedBuilder(
-            animation: _marquee,
-            builder: (_, __) {
-              final shift = (_marquee.value * 420) * (reverse ? -1 : 1);
-              return Transform.translate(
-                offset: Offset(shift, 0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(
-                    4,
-                    (_) => Padding(
-                      padding: const EdgeInsets.only(right: 26),
-                      child: Text(
-                        text,
-                        softWrap: false,
-                        maxLines: 1,
-                        overflow: TextOverflow.visible,
-                        style: TextStyle(
-                          color: _ink.withValues(alpha: .72),
-                          fontSize: 15,
-                          letterSpacing: 2.2,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
+    width: double.infinity,
+    color: _bg,
+    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          'IDEAS INTO PRODUCTS   ✳   BUILD WITH PURPOSE   ✳   STAY CURIOUS',
+          textAlign: TextAlign.center,
+          softWrap: true,
+          style: TextStyle(
+            color: _ink.withValues(alpha: .72),
+            fontSize: 13,
+            height: 1.8,
+            letterSpacing: 1.5,
+            fontWeight: FontWeight.w600,
           ),
         ),
-      );
-    },
+        const SizedBox(height: 7),
+        Text(
+          'CODE   ✳   DESIGN   ✳   EXPERIMENT   ✳   REPEAT',
+          textAlign: TextAlign.center,
+          softWrap: true,
+          style: TextStyle(
+            color: _accent.withValues(alpha: .9),
+            fontSize: 11,
+            height: 1.8,
+            letterSpacing: 1.7,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _aboutSection(bool wide, double pad) => Container(
@@ -559,11 +541,11 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
       const Text('Real products, real problems, and a lot of learning along the way.',
         style: TextStyle(color: _muted, fontSize: 15, height: 1.7)),
       const SizedBox(height: 40),
-      _projectCard('01', 'BRIKOOL', 'A service marketplace connecting customers with local professionals.', 'FLUTTER  /  FIREBASE  /  MARKETPLACE', 'B', const Color(0xFF314D3A), wide, 'https://cdn.dribbble.com/userupload/45934495/file/f3da70246a82499078bd0ffa56c3095f.png?resize=1600x1200'),
+      _projectCard('01', 'BRIKOOL', 'A service marketplace connecting customers with local professionals.', 'FLUTTER  /  FIREBASE  /  MARKETPLACE', 'B', const Color(0xFF314D3A), wide, 'https://static2.mojakruszwica.pl/data/classifieds/xga-16x9-szukasz-fachowca-hydraulik-lub-elektryk-czeka-1775201704.png'),
       const SizedBox(height: 18),
-      _projectCard('02', 'FYCO', 'A fashion e-commerce experience built around product presentation and conversion.', 'ECOMMERCE  /  ANALYTICS  /  FIREBASE', 'F', const Color(0xFF664A43), wide, 'https://cdn.dribbble.com/userupload/45472131/file/142359c6f5af4cedc79227f5dda39f78.png?format=webp&resize=1200x900&vertical=center'),
+      _projectCard('02', 'FYCO', 'A fashion e-commerce experience built around product presentation and conversion.', 'ECOMMERCE  /  ANALYTICS  /  FIREBASE', 'F', const Color(0xFF664A43), wide, 'https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/4ff692168936981.6443a774da044.jpg'),
       const SizedBox(height: 18),
-      _projectCard('03', 'LOCATION ANDALOUS', 'A modern car-rental platform with booking flows and fleet management.', 'FLUTTER  /  FIREBASE  /  AUTOMOTIVE', 'A', const Color(0xFF3C5267), wide, 'https://carrent.aanwebsolutions.com/home6.jpg'),
+      _projectCard('03', 'LOCATION ANDALOUS', 'A modern car-rental platform with booking flows and fleet management.', 'FLUTTER  /  FIREBASE  /  AUTOMOTIVE', 'A', const Color(0xFF3C5267), wide, 'https://www.carrentalranchi.in/background/bg.png'),
     ]),
   );
 
@@ -622,7 +604,19 @@ class _PortfolioPageState extends State<PortfolioPage> with TickerProviderStateM
       const Text('I’m always up for ambitious ideas, meaningful collaborations and conversations about technology’s next frontier.',
         style: TextStyle(color: _muted, fontSize: 15, height: 1.8)),
       const SizedBox(height: 27),
-      _pill('BACK TO THE TOP  ↑', true, () => _go(_home)),
+      Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          _pill('BACK TO THE TOP  ↑', false, () => _go(_home)),
+          _pill('CHAT ON WHATSAPP  ↗', true, () {
+            launchUrl(
+              Uri.parse('https://wa.me/8615736503627'),
+              mode: LaunchMode.externalApplication,
+            );
+          }),
+        ],
+      ),
     ]),
   );
 
@@ -717,14 +711,18 @@ class _HoverProjectState extends State<_HoverProject> {
 
   Widget _visual() => ClipRRect(
     borderRadius: BorderRadius.circular(8),
-    child: SizedBox(height: widget.wide ? 285 : 205, width: double.infinity,
-      child: Stack(fit: StackFit.expand, children: [
-        Image.network(widget.image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: widget.tint)),
-        Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
-          colors: [widget.tint.withValues(alpha: .75), Colors.transparent]))),
-
-        Positioned(left: 15, bottom: 14, child: Text('SELECTED BUILD  /  2026', style: TextStyle(color: Colors.white.withValues(alpha: .9), fontSize: 8, letterSpacing: 1.4))),
-      ]),
+    child: SizedBox(
+      height: widget.wide ? 285 : 205,
+      width: double.infinity,
+      child: Image.network(
+        widget.image,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          color: widget.tint,
+          alignment: Alignment.center,
+          child: Icon(Icons.image_outlined, color: Colors.white.withValues(alpha: .7), size: 42),
+        ),
+      ),
     ),
   );
 }
